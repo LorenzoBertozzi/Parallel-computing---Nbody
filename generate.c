@@ -12,6 +12,7 @@ static float rand_range(float min, float max) {
     return min + (max - min) * ((float) rand() / (float) RAND_MAX);
 }
 
+//aloca memoria - iniciaçliza - gera posições - gera velocidades - inicialisa em repouso - gera massas - tudo no aleatorio seed
 Particle *generate_bodies(unsigned int N, unsigned int seed) {
     Particle *p = malloc(N * sizeof(Particle));
     if (p == NULL) {

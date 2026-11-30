@@ -1,0 +1,122 @@
+ Nome do modelo:             Intel(R) Core(TM) i7-9700T CPU @ 2.00GHz
+    Família da CPU:           6
+    Modelo:                   158
+    Thread(s) per núcleo:     1
+    Núcleo(s) por soquete:    8
+    Soquete(s):               1
+    Step:                     13
+    CPU MHz máx.:             4300,0000
+    CPU MHz mín.:             800,0000
+
+Mem.:           15Gi
+
+NAME="Linux Mint"
+
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+
+perf version 5.15.111
+
+valgrind-3.18.1
+
+qui 12 nov 2026 14:55:27 -03
+
+
+resultados do pro
+
+------------------------------
+
+para executar - no terminal - make
+
+ele ira automaticamente rodar : 
+gcc -Wall -O2 -o sequential sequential.c generate.c -lm
+
+apos isso : ./sequential <qntd particulas> <qntd passos>
+(resultado em tempo)
+
+
+adicione -p ao final (posicões finais)
+
+apos alterar o codigo - make clean - make
+
+------------------------------
+
+
+resultados do profiling
+
+identificação do pricipal gargalo
+
+O Callgrind identificou a função compute_accelerations() 
+como responsável por 99,85% das instruções executadas 
+pelo programa, considerando seu custo inclusivo.
+
+
+!!Identificação das três funções ou regiões mais custosas
+
+
+
+!!Tempo total de execução da versão sequencial
+
+Normal - ./sequential_prof 500 10
+resultado 0.097952516
+
+Callgrind - for i in $(seq 1 30); do ./sequential_prof 500 10; done | tee profiling/callgrind/time_N500_S10.txt
+resultado 
+
+0.062198413
+0.062603121
+0.064367088
+0.063428912
+0.062055691
+0.064527378
+0.063907568
+0.084710049
+0.066645223
+0.064161794
+0.063906225
+0.064173996
+0.062789441
+0.062597785
+0.062710894
+0.063889861
+0.064136723
+0.064036218
+0.063070969
+0.061815948
+0.062644045
+0.063136855
+0.062063703
+0.063042632
+0.064499410
+0.063126194
+0.062477520
+0.061877201
+0.063480168
+0.063178938
+
+Contagem de chamadas das funções relevantes
+
+O relatório apresenta:
+
+Função ou região	                Chamadas
+compute_accelerations()	            10
+Rotina interna associada a pow()	2.495.000
+generate_bodies()	                1
+
+A função compute_accelerations() é chamada uma vez antes do laço principal e mais nove vezes durante os passos seguintes.
+
+!!Flame graph
+
+Cache misses e branch mispredictions
+
+O Callgrind coletou os seguintes eventos para a execução completa:
+
+Evento	        Quantidade	        Interpretação
+D1mr	        311.074	            Leituras com falta no cache de dados L1
+D1mw	        1.210	            Escritas com falta no cache de dados L1
+I1mr	        1.520	            Faltas no cache de instruções L1
+DLmr	        1.614	            Faltas no último nível de cache durante leituras de dados
+ILmr	        1.489	            Faltas no último nível de cache durante leituras de instruções
+Bc	            22.547.470	        Desvios condicionais
+Bcm	            14.155	            Desvios condicionais previstos incorretamente
+Bi	            4.993.937	        Desvios indiretos
+Bim	            224	                Desvios indiretos previstos incorretamente

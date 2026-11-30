@@ -1,6 +1,8 @@
 #ifndef GENERATE_H
 #define GENERATE_H
 
+// estrutra das particulas
+
 typedef struct {
     float x, y, z;
     float x_old, y_old, z_old;
@@ -9,6 +11,7 @@ typedef struct {
     float mass;
 } Particle;
 
+// alocar e inicializar o vetor de particulas
 Particle *generate_bodies(unsigned int N, unsigned int seed);
 
 #endif

@@ -33,7 +33,7 @@ int main(int argc, char **argv) {
     epsilon = EPSILON;
   
     struct timespec start, finish;
-    float elapsed;
+    double elapsed;
 
     clock_gettime(CLOCK_MONOTONIC, &start); 
 
@@ -72,10 +72,10 @@ int main(int argc, char **argv) {
 
     clock_gettime(CLOCK_MONOTONIC, &finish);
 
-    elapsed = finish.tv_sec - start.tv_sec;
-    elapsed += (finish.tv_nsec - start.tv_nsec) * 1e-9;
+    elapsed = (double)(finish.tv_sec - start.tv_sec);
+    elapsed += (double)(finish.tv_nsec - start.tv_nsec) * 1e-9;
 
-    printf("%lf\n", elapsed);
+    printf("%.9f\n", elapsed);
 
     if (print_positions)
         for (unsigned int i = 0; i < N; i++)
