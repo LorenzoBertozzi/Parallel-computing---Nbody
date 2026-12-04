@@ -1,0 +1,11 @@
+category,event,count
+cache,D1mr - faltas leitura cache L1 dados,311074
+cache,D1mw - faltas escrita cache L1 dados,1210
+cache,I1mr - faltas leitura cache L1 instruções,1520
+cache,DLmr - faltas último nível dados,1614
+cache,DLmw - faltas escrita último nível dados,1048
+cache,ILmr - faltas último nível instruções,1489
+branch,Bc - desvios condicionais,22547470
+branch,Bcm - desvios condicionais incorretos,14155
+branch,Bi - desvios indiretos,4993937
+branch,Bim - desvios indiretos incorretos,224

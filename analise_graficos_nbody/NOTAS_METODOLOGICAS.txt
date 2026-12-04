@@ -1,0 +1,10 @@
+IMPORTANTE:
+1) O benchmark histórico contém estatísticas agregadas (30 repetições, 100 passos).
+2) Não há amostras individuais históricas no material recebido; portanto o boxplot só
+   será produzido após coletar dados individuais.
+3) Callgrind N=500/S=10 registra instruções/eventos simulados, não tempo em segundos.
+4) A comparação de tempo normal versus Valgrind é apenas uma demonstração da sobrecarga
+   de instrumentação e exige entradas idênticas. Não misture esses tempos como se fossem
+   medidas equivalentes do desempenho normal.
+5) Os dados de hotspots usam custo próprio (self cost) das linhas/regiões. Custos
+   inclusivos de main e compute_accelerations se sobrepõem e não devem ser somados.

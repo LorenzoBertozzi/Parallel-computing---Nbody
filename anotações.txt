@@ -50,11 +50,17 @@ como responsável por 99,85% das instruções executadas
 pelo programa, considerando seu custo inclusivo.
 
 
-!!Identificação das três funções ou regiões mais custosas
+Identificação das três funções ou regiões mais custosas
+
+as principais funoes de "hotspots" são:
+
+main () noa considerado e nao passivel de paralelização
+compute_accelerations() 99,85 de participação com 460 Milhoes de instruções (passivel de paralelização)
+pow() 71,54% de participação com 320 Milhoes de instruções (passivel de paralelização?)
 
 
 
-!!Tempo total de execução da versão sequencial
+Tempo total de execução da versão sequencial
 
 Normal - ./sequential_prof 500 10
 resultado 0.097952516
@@ -120,3 +126,91 @@ Bc	            22.547.470	        Desvios condicionais
 Bcm	            14.155	            Desvios condicionais previstos incorretamente
 Bi	            4.993.937	        Desvios indiretos
 Bim	            224	                Desvios indiretos previstos incorretamente
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Analise dos gragalos
+
+Hotspot	                        Custo predominante	        Localidade	                                Potencial de paralelização
+Rotina interna de pow()	        Processamento	            Não é o gargalo principal	                Alto
+Chamada de pow()	            Processamento	            Boa	                                        Alto
+Cálculo de r_squared	        Processamento	            Boa, com oportunidade de melhoria	        Alto
+Laço interno	                Processamento	            Boa localidade espacial	                    Muito alto
+
+
+1. Otimização algorítmica e matemática
+
+Reduzir o custo das operações matemáticas repetidas, especialmente a chamada pow(), avaliando expressões equivalentes e preservando a precisão numérica.
+
+
+2. Otimização da organização da memória
+
+Avaliar a utilização de SoA (Structure of Arrays) e o aproveitamento de SIMD para melhorar o acesso às coordenadas e massas das partículas.
+
+
+3. Paralelização
+
+Distribuir o cálculo das acelerações entre múltiplas threads, utilizando OpenMP ou outra estratégia de paralelismo.
+
+
+Segestoes de texto para analise de gargalos::
+
+### Análise dos gargalos computacionais
+
+Os resultados obtidos com o Callgrind demonstram que a função `compute_accelerations()` concentra aproximadamente 99,85% das instruções executadas, evidenciando que o cálculo das interações gravitacionais constitui o principal gargalo da aplicação. Entre as regiões identificadas, destaca-se a rotina interna associada à função `pow()`, responsável por 71,54% das instruções, seguida pela chamada dessa função, com 6,65%. Esse comportamento ocorre porque o cálculo da potência real é realizado repetidamente para cada interação entre partículas, representando um custo computacional elevado. Portanto, o gargalo predominante está no processamento, e não em operações de entrada e saída ou em acessos à memória.
+
+O cálculo de `r_squared`, responsável por 6,10% das instruções, também apresenta participação relevante, pois envolve subtrações, multiplicações e somas executadas repetidamente para determinar a distância entre as partículas. O padrão de acesso ao vetor de partículas apresenta boa localidade espacial, uma vez que os elementos são percorridos sequencialmente no laço interno. Ainda assim, a reorganização dos dados em uma estrutura do tipo SoA e o uso de instruções SIMD podem representar oportunidades de melhoria na eficiência dos acessos e no processamento vetorial.
+
+O laço interno, por sua vez, representa 2,78% das instruções em custo próprio, mas é responsável por repetir os cálculos de interação para todas as partículas. Sua estrutura evidencia a complexidade quadrática do algoritmo, \(O(N^2)\), constituindo uma oportunidade importante de paralelização. Em particular, o laço externo pode ser distribuído entre diferentes threads, pois cada iteração calcula a aceleração de uma partícula, desde que a redução do valor máximo de aceleração seja implementada corretamente.
+
+De modo geral, os resultados confirmaram a expectativa inicial de que o cálculo das interações entre partículas seria o principal gargalo da aplicação. Entretanto, o profiling permitiu identificar que o maior custo está concentrado especificamente na operação de potência realizada pela função `pow()`. Assim, as principais oportunidades de otimização envolvem a simplificação das operações matemáticas, a melhoria da organização dos dados em memória e a paralelização do cálculo das acelerações.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Analise de possovel melhoras e quais paralelizações utilizar
+
+OpenMP - paralelismo em CPU
+
+rincipalmente no laço externo de compute_accelerations().
+
+A ideia é:
+- Cada thread recebe um conjunto de partículas i.
+- Cada thread calcula as interações dessas partículas com todas as partículas j.
+- Cada thread atualiza exclusivamente as acelerações das partículas que recebeu.
+- Ao final, todas as threads participam da determinação da maior aceleração.
+
+
+mudar função pow
+atual linha 104(sequencial.c): 
+float coef = p[j].mass /
+    pow(r_squared + epsilon_squared, 1.5);
+
+Alternativa
+float dist2 = r_squared + epsilon_squared;
+float coef = p[j].mass / (dist2 * sqrtf(dist2));
+
+organização dos dados
+atual AoS (Array of Structures).:
+typedef struct {
+    float x, y, z;
+    float vx, vy, vz;
+    float ax, ay, az;
+    float mass;
+} Particle;
+
+
+Mudar para SoA (Structure of Arrays):
+typedef struct {
+    float *x, *y, *z;
+    float *vx, *vy, *vz;
+    float *ax, *ay, *az;
+    float *mass;
+} Particles;
+
+acho que vou priorizar openMP, e queria usar CUDA, mas se for usar cuda vou ter que refazer todos os testes comparativos ne??
+

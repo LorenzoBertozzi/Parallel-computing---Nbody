@@ -1,0 +1,5 @@
+region,instructions,percent_total,measurement
+Rotina interna não identificada chamada durante pow(),321855000,71.54,Callgrind Ir self-cost anotado
+Linha de cálculo do coeficiente com pow(),29940000,6.65,Callgrind Ir self-cost anotado
+Cálculo de r_squared,27445000,6.10,Callgrind Ir self-cost anotado
+Laço interno for (j),12505000,2.78,Callgrind Ir self-cost anotado
