@@ -1,0 +1,27 @@
+--------------------------------------------------------------------------------
+Profile data file '/home/bertozzi/Parallel-computing---Nbody/results/profiling/callgrind/callgrind_mpi_N10_S20_20261204_152312.out' (creator: callgrind-3.26.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 17040626
+Trigger: Program termination
+Profiled target:  /home/bertozzi/Parallel-computing---Nbody/results/bin/profile/mpi 10 20 (PID 96064, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       1
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                  
+--------------------------------------------------------------------------------
+77,449,899 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   file:function
+--------------------------------------------------------------------------------
+54,064,424 (69.81%)  ???:0x00000000000232c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+

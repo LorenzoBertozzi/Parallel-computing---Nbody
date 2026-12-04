@@ -1,0 +1,33 @@
+--------------------------------------------------------------------------------
+Profile data file '/home/bertozzi/Parallel-computing---Nbody/results/profiling/callgrind/callgrind_openmp_optimized_N10_S20_20261204_152312.out' (creator: callgrind-3.26.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 66730
+Trigger: Program termination
+Profiled target:  /home/bertozzi/Parallel-computing---Nbody/results/bin/profile/openmp_optimized 10 20 (PID 96051, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       1
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir               
+--------------------------------------------------------------------------------
+381,359 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                file:function
+--------------------------------------------------------------------------------
+381,359 (100.0%)  ???:0x00000000000232c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+214,331 (56.20%)  ./elf/./elf/rtld.c:_dl_start [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./elf/./elf/rtld.c
+

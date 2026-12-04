@@ -1,3 +1,5 @@
+//sequential.c
+
 #include "generate.h"
 
 #include <stdio.h>
