@@ -38,6 +38,8 @@ VERSION_ORDER = [
     "openmp_optimized",
     "mpi",
     "mpi_optimized",
+    "cuda",
+    "cuda_optimized"
 ]
 
 VERSION_LABELS = {
@@ -47,6 +49,8 @@ VERSION_LABELS = {
     "openmp_optimized": "OpenMP otimizado",
     "mpi": "MPI",
     "mpi_optimized": "MPI otimizado",
+    "cuda": "CUDA",
+    "cuda_optimized": "CUDA otimizado"
 }
 
 
@@ -71,6 +75,10 @@ def parse_args():
         help="Filtra uma quantidade específica de passos."
     )
     parser.add_argument(
+        "--max-n", type=int, default=None,
+        help="Analisa apenas medições com N menor ou igual a este valor."
+    )
+    parser.add_argument(
         "--baseline", default="sequential",
         help="Versão sequencial de referência para speedup total."
     )
@@ -86,7 +94,7 @@ def safe_filename(value):
     return re.sub(r"[^A-Za-z0-9_.-]+", "_", str(value))
 
 
-def load_data(csv_path: Path, steps_filter=None) -> pd.DataFrame:
+def load_data(csv_path: Path, steps_filter=None, max_n=None) -> pd.DataFrame:
     if not csv_path.exists():
         raise FileNotFoundError(f"CSV não encontrado: {csv_path}")
 
@@ -113,6 +121,9 @@ def load_data(csv_path: Path, steps_filter=None) -> pd.DataFrame:
 
     if steps_filter is not None:
         df = df[df["steps"] == steps_filter].copy()
+
+    if max_n is not None:
+        df = df[df["N"] <= max_n].copy()
 
     if df.empty:
         raise ValueError("Não há medições válidas após os filtros.")
@@ -212,6 +223,10 @@ def build_speedup_tables(summary, baseline_version):
             efficiency_percent = (
                 efficiency * 100 if np.isfinite(efficiency) else np.nan
             )
+        elif parallelism == "cuda":
+            parallel_speedup = np.nan
+            efficiency = np.nan
+            efficiency_percent = np.nan
         else:
             parallel_speedup = 1.0 if workers == 1 else np.nan
             efficiency = 1.0 if workers == 1 else np.nan
@@ -240,6 +255,7 @@ def build_optimization_table(summary):
         ("sequential", "optimized", "Sequencial"),
         ("openmp", "openmp_optimized", "OpenMP"),
         ("mpi", "mpi_optimized", "MPI"),
+        ("cuda", "cuda_optimized", "CUDA"),
     ]
     rows = []
 
@@ -466,7 +482,7 @@ def plot_boxplots(df, out_dir, boxplot_n, steps):
 
     width = max(12, len(labels) * 0.8)
     plt.figure(figsize=(width, 7))
-    plt.boxplot(values, labels=labels, showfliers=True)
+    plt.boxplot(values, tick_labels=labels, showfliers=True)
     plt.ylabel("Tempo de execução (s)")
     plt.title(
         f"Distribuição dos tempos — N={boxplot_n}, passos={steps}"
@@ -492,6 +508,7 @@ def plot_optimization(optimization, out_dir):
         "MPI": int(optimization[
             optimization["family"] == "MPI"
         ]["workers"].max()) if (optimization["family"] == "MPI").any() else 1,
+        "CUDA": 1,
     }
 
     sub = optimization[
@@ -505,9 +522,9 @@ def plot_optimization(optimization, out_dir):
         return
 
     n_values = sorted(sub["N"].unique())
-    families = ["Sequencial", "OpenMP", "MPI"]
+    families = ["Sequencial", "OpenMP", "MPI", "CUDA"]
     x = np.arange(len(n_values))
-    bar_width = 0.24
+    bar_width = 0.2
 
     plt.figure(figsize=(12, 7))
     for i, family in enumerate(families):
@@ -518,7 +535,7 @@ def plot_optimization(optimization, out_dir):
             for n in n_values
         ]
         plt.bar(
-            x + (i - 1) * bar_width, vals, bar_width,
+            x + (i - (len(families) - 1) / 2) * bar_width, vals, bar_width,
             label=f"{family} (workers={selected_workers[family]})"
         )
 
@@ -542,7 +559,7 @@ def main():
     plots_dir = output_dir / "graficos"
     plots_dir.mkdir(parents=True, exist_ok=True)
 
-    df = load_data(input_path, args.steps)
+    df = load_data(input_path, args.steps, args.max_n)
     summary = summarize(df)
     versions = ordered_versions(df)
 
@@ -560,11 +577,15 @@ def main():
 
     speedups = build_speedup_tables(summary, args.baseline)
     optimization = build_optimization_table(summary)
+    cuda_comparison = optimization[
+        optimization["family"] == "CUDA"
+    ].copy()
 
     # Exporta tabelas.
     save_csv(summary, output_dir / "tabela_estatisticas.csv")
     save_csv(speedups, output_dir / "tabela_speedup_eficiencia.csv")
     save_csv(optimization, output_dir / "tabela_impacto_otimizacoes.csv")
+    save_csv(cuda_comparison, output_dir / "tabela_comparacao_cuda.csv")
 
     # Tabela compacta de médias: uma linha por N e configuração.
     means = summary[
@@ -598,13 +619,15 @@ def main():
     print(" - tabela_estatisticas.csv")
     print(" - tabela_speedup_eficiencia.csv")
     print(" - tabela_impacto_otimizacoes.csv")
+    print(" - tabela_comparacao_cuda.csv")
     print("\nGráficos gerados:")
     for p in sorted(plots_dir.glob("*.png")):
         print(f" - {p.name}")
 
     print(
-        "\nATENÇÃO: o speedup paralelo usa como referência a mesma "
-        "implementação com 1 worker. O speedup total usa a versão "
+        "\nATENÇÃO: o speedup paralelo é calculado para OpenMP/MPI usando "
+        "a mesma implementação com 1 worker. CUDA não possui variação "
+        "de workers neste benchmark. O speedup total usa a versão "
         f"'{args.baseline}' com 1 worker. Verifique se todas as versões "
         "executam o mesmo algoritmo e os mesmos parâmetros."
     )

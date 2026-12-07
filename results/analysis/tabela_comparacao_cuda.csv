@@ -1,0 +1,6 @@
+family,original_version,optimized_version,workers,N,steps,original_mean_seconds,optimized_mean_seconds,optimization_speedup,time_reduction_percent
+CUDA,cuda,cuda_optimized,1,100,100,0.125213087,0.134131465,0.933510178,-7.122559970
+CUDA,cuda,cuda_optimized,1,500,100,0.127505469,0.122831849,1.038048925,3.665426951
+CUDA,cuda,cuda_optimized,1,1000,100,0.139800718,0.128428447,1.088549475,8.134630275
+CUDA,cuda,cuda_optimized,1,2000,100,0.160107248,0.136768596,1.170643357,14.576886820
+CUDA,cuda,cuda_optimized,1,5000,100,0.221514031,0.161187415,1.374263811,27.233767477
