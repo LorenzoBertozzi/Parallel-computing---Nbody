@@ -110,7 +110,8 @@ void compute_accelerations(Particle *p, unsigned int N, float *max_a, float epsi
                 r_squared = rx*rx + ry*ry + rz*rz;
 
                 //float coef = p[j].mass / pow(r_squared + epsilon_squared, 1.5);
-                float coef = p[j].mass / (r_squared + epsilon_squared) * sqrt(r_squared + epsilon_squared); //optimizada
+                float d2 = r_squared + epsilon_squared;
+                float coef = p[j].mass / (d2 * sqrt(d2)); // m / d2^1.5
                 
                 p[i].ax -= coef * rx;
                 p[i].ay -= coef * ry;

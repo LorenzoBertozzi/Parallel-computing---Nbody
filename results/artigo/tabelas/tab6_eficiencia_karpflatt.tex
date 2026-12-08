@@ -1,0 +1,18 @@
+\begin{table}[htb]
+\centering
+\small
+\caption{Eficiência $E_p$ (\%) e, entre parênteses, fração serial de Karp-Flatt $e$ das versões otimizadas. $f$: fração paralela ajustada pela Lei de Amdahl com $p \le 6$.}
+\label{tab:eficiencia}
+\begin{tabular}{lrrrrr}
+\toprule
+    Versão & $N$ & $p=2$ & $p=4$ & $p=8$ & $f$ (Amdahl) \\
+\midrule
+    OpenMP & 1000 & 90,9 (0,101) & 81,1 (0,077) & 42,9 (0,190) & 0,917 \\
+    OpenMP & 5000 & 96,6 (0,035) & 90,6 (0,035) & 45,5 (0,171) & 0,965 \\
+    OpenMP & 10000 & 95,7 (0,044) & 91,9 (0,029) & 47,1 (0,160) & 0,967 \\
+    MPI & 1000 & 98,2 (0,019) & 94,2 (0,021) & 57,1 (0,107) & 0,980 \\
+    MPI & 5000 & 98,9 (0,011) & 94,7 (0,019) & 54,5 (0,119) & 0,983 \\
+    MPI & 10000 & 97,9 (0,021) & 94,1 (0,021) & 54,5 (0,119) & 0,979 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,16 @@
+\begin{table}[htb]
+\centering
+\small
+\caption{Ganho da otimização ($T_{orig}/T_{otim}$) por $N$.}
+\label{tab:otimizacoes}
+\begin{tabular}{lrrrrrr}
+\toprule
+    Versão & 100 & 500 & 1000 & 2000 & 5000 & 10000 \\
+\midrule
+    Sequencial & 4,45 & 4,47 & 4,50 & 4,64 & 4,52 & 4,51 \\
+    OpenMP (8) & 1,90 & 2,82 & 3,41 & 3,57 & 3,64 & 3,54 \\
+    MPI (8) & 0,91 & 1,01 & 1,02 & 1,00 & 1,01 & 1,00 \\
+    CUDA & 0,93 & 1,04 & 1,09 & 1,17 & 1,37 & 1,56 \\
+\bottomrule
+\end{tabular}
+\end{table}

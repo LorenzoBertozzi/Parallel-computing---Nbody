@@ -1,0 +1,18 @@
+\begin{table}[htb]
+\centering
+\small
+\caption{Speedup em relação à versão sequencial otimizada.}
+\label{tab:speedup}
+\begin{tabular}{rrrr}
+\toprule
+    $N$ & OpenMP (8) & MPI (8) & CUDA \\
+\midrule
+    100 & 1,37 & 0,76 & 0,02 \\
+    500 & 2,88 & 1,07 & 0,64 \\
+    1000 & 3,34 & 1,00 & 2,26 \\
+    2000 & 3,57 & 1,00 & 8,47 \\
+    5000 & 3,69 & 0,99 & 44,29 \\
+    10000 & 3,82 & 0,99 & 131,10 \\
+\bottomrule
+\end{tabular}
+\end{table}

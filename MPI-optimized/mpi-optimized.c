@@ -58,9 +58,10 @@ void compute_accelerations_mpi(
                     rx * rx + ry * ry + rz * rz;
 
                 //float coef = p[j].mass /
-                    pow(r_squared + epsilon_squared, 1.5);
+                    // pow(r_squared + epsilon_squared, 1.5);
                 //optmized
-                float coef = p[j].mass / (r_squared + epsilon_squared) * sqrt(r_squared + epsilon_squared);
+                float d2 = r_squared + epsilon_squared;
+                float coef = p[j].mass / (d2 * sqrt(d2)); // m / d2^1.5
 
                 ax -= coef * rx;
                 ay -= coef * ry;

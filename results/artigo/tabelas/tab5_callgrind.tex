@@ -1,0 +1,18 @@
+\begin{table}[htb]
+\centering
+\small
+\caption{Instruções executadas (Callgrind, 1 thread/processo).}
+\label{tab:callgrind}
+\begin{tabular}{lrrrr}
+\toprule
+    Versão & $N$ & Passos & Ir ($\times 10^6$) & \% em \texttt{compute\_accelerations} \\
+\midrule
+    Sequencial & 500 & 10 & 444,9 & 99,85 \\
+    Sequencial otimizada & 500 & 10 & 113,1 & 99,41 \\
+    OpenMP & 500 & 10 & 442,5 & 99,83 \\
+    OpenMP otimizada & 500 & 10 & 110,7 & 99,33 \\
+    MPI & 500 & 10 & 519,4 & -- \\
+    MPI otimizada & 500 & 10 & 544,4 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}

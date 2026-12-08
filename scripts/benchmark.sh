@@ -17,6 +17,10 @@ PROCESSES="${PROCESSES:-1 2 4 8}"
 
 WARMUPS="${WARMUPS:-1}"
 
+# Versoes a executar (permite rodar so um subconjunto, ex.:
+#   VERSIONS="optimized openmp_optimized mpi_optimized" ./scripts/benchmark.sh)
+VERSIONS="${VERSIONS:-sequential optimized openmp openmp_optimized mpi mpi_optimized cuda cuda_optimized}"
+
 CUDA_ARCH="${CUDA_ARCH:-sm_120}"
 
 # Diretorios
@@ -207,6 +211,10 @@ benchmark_variant() {
     local BIN="$4"
     local N="$5"
 
+    if [[ " $VERSIONS " != *" $VERSION "* ]]; then
+        return 0
+    fi
+
     echo ""
     echo "------------------------------------------"
     echo "Versao: $VERSION"
@@ -247,6 +255,7 @@ echo "Particulas: $SIZES"
 echo "Threads: $THREADS"
 echo "Processos: $PROCESSES"
 echo "Aquecimentos: $WARMUPS"
+echo "Versoes: $VERSIONS"
 echo "Arquitetura CUDA: $CUDA_ARCH"
 echo ""
 

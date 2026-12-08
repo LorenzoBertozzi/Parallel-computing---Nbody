@@ -1,0 +1,14 @@
+\begin{table}[htb]
+\centering
+\small
+\caption{Ajuste $T(N) = a + bN^2$ da GPU (100 passos) e tamanho $N^*$ a partir do qual a GPU supera a CPU. Vazão $=$ passos$/b$ (interações calculadas por segundo, descontado o custo fixo).}
+\label{tab:cuda}
+\begin{tabular}{lrrrrr}
+\toprule
+    Versão & $a$ (ms) & Vazão (G int./s) & $R^2$ & $N^*$ vs. Sequencial & $N^*$ vs. OpenMP (8) \\
+\midrule
+    CUDA original & 141 & 48,6 & 0,9571 & $\approx$680 & $\approx$1281 \\
+    CUDA otimizada & 131 & 113,1 & 0,9734 & $\approx$652 & $\approx$1217 \\
+\bottomrule
+\end{tabular}
+\end{table}
